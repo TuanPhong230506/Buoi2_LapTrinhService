@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
+using System.Linq;
+using System.Web.Http;
+using Bai1.Models;
+
+namespace Bai1.Controllers
+{
+    public class SinhVienController : ApiController 
+    {
+        private static List<SinhVien> ds =
+            new List<SinhVien>()
+            {
+                new SinhVien { MaSV = 1, HoTen = "Nguyen An", Lop = "CNTT1" },
+                new SinhVien { MaSV = 2, HoTen = "Tran Binh", Lop = "CNTT1" },
+                new SinhVien { MaSV = 3, HoTen = "Le Chi", Lop = "CNTT2" },
+                new SinhVien { MaSV = 4, HoTen = "Pham Dung", Lop = "CNTT2" },
+                new SinhVien { MaSV = 5, HoTen = "Hoang Em", Lop = "CNTT3" },
+            };
+
+        private static int maTiepTheo = 6;
+
+        public HttpResponseMessage Get()
+        {
+            return Request.CreateResponse(
+                HttpStatusCode.OK, ds);
+        }
+
+        public HttpResponseMessage Get(int id)
+        {
+            SinhVien svTimThay = null;
+
+            foreach (SinhVien sv in ds) 
+            {
+                if (sv.MaSV == id)
+                {
+                    svTimThay = sv;
+                    break;
+                }
+            }
+
+            if (svTimThay == null)
+            {
+                return Request.CreateResponse(
+                    HttpStatusCode.NotFound,
+                    "Khong Tim Thay Sinh Vien");
+            }
+            else 
+            {
+                return Request.CreateResponse(
+                    HttpStatusCode.OK, svTimThay);
+            }
+        }
+
+        public HttpResponseMessage Post(SinhVien sv) 
+        {
+            if (sv == null ||
+                String.IsNullOrWhiteSpace(sv.HoTen) ||
+                String.IsNullOrWhiteSpace(sv.Lop))
+            {
+                return Request.CreateResponse(
+                    HttpStatusCode.BadRequest,
+                    "Ho ten va lop khong duoc de trong");
+            }
+            else 
+            {
+                sv.MaSV = maTiepTheo;
+                maTiepTheo = maTiepTheo + 1;
+                sv.HoTen = sv.HoTen.Trim();
+                sv.Lop = sv.Lop.Trim();
+                ds.Add(sv);
+
+                return Request.CreateResponse(
+                    HttpStatusCode.Created, sv);
+            }
+        }
+
+        public HttpResponseMessage Put(int id, SinhVien sv)
+        {
+            if (sv == null ||
+               String.IsNullOrWhiteSpace(sv.HoTen) ||
+               String.IsNullOrWhiteSpace(sv.Lop))
+            {
+                return Request.CreateResponse(
+                    HttpStatusCode.BadRequest,
+                    "Ho ten va lop khong duoc de trong");
+            }
+            else 
+            {
+                SinhVien svCanSua = null;
+                foreach (SinhVien svHienTai in ds)
+                {
+                    if (svHienTai.MaSV == id)
+                    {
+                        svCanSua = svHienTai;
+                        break;
+                    }
+                }
+
+                if (svCanSua == null)
+                {
+                    return Request.CreateResponse(
+                        HttpStatusCode.NotFound,
+                        "Khong tim thay sinh vien");
+                }
+                else 
+                {
+                    svCanSua.HoTen = sv.HoTen.Trim();
+                    svCanSua.Lop = sv.Lop.Trim();
+                    return Request.CreateResponse(
+                        HttpStatusCode.OK, svCanSua);
+                }
+            }
+        }   
+    }
+}
